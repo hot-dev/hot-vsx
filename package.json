@@ -254,7 +254,7 @@
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "vscode-oniguruma": "2.0.1",
-    "vscode-textmate": "9.2.0"
+    "vscode-textmate": "9.4.1"
   },
   "publisher": "hot-dev",
   "license": "Apache-2.0",
