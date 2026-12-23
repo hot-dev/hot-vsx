@@ -5,7 +5,7 @@
   "version": "1.4.0",
   "icon": "images/hot-logo.png",
   "engines": {
-    "vscode": "^1.82.0"
+    "vscode": "^1.91.0"
   },
   "activationEvents": [
     "onLanguage:hot",
@@ -247,11 +247,12 @@
     "setup": "npm install"
   },
   "dependencies": {
-    "vscode-languageclient": "^9.0.1"
+    "vscode-languageclient": "^12.0.0"
   },
   "devDependencies": {
     "esbuild": "^0.27.3",
-    "eslint": "^8.44.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.2.0"
   },
