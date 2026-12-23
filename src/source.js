@@ -20,7 +20,6 @@ const WHERE = /^\s*where(?![\p{L}\p{N}_$?!-])/u;
 
 const NAMESPACE = /^(::\S+)\s+(?:meta\b.*\s)?ns(?![\p{L}\p{N}_$-])/u;
 
-// eslint-disable-next-line no-control-regex
 const ANSI = /\x1b\[[0-9;]*[A-Za-z]/g;
 
 /**

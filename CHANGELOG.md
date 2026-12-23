@@ -1,5 +1,10 @@
 # CHANGE LOG
 
+## [Unreleased]
+
+- Requires VS Code 1.91 (June 2024) or later, as the updated language client does
+- `Hot: Show Logs` lines have a time and a level. To see the messages between the editor and the language server, run `Developer: Set Log Level...` and pick `Trace` for Hot Language Server
+
 ## [1.4.0] - 2026-11-12
 
 For the language server in the Hot release after 3.0.8, which adds the Outline, rename and semantic highlighting. They turn on when the installed Hot CLI has them.
