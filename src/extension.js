@@ -9,6 +9,7 @@ const { declaredNamespace, documentNamespace, replInput, stripAnsi, topLevelForm
 
 /** @type {LanguageClient | null} */
 let client = null;
+/** @type {vscode.LogOutputChannel | null} */
 let channel = null;
 const CHANNEL_NAME = 'Hot Language Server';
 let statusBarItem = null;
@@ -85,12 +86,20 @@ async function formatHotDocument(document) {
 }
 
 /**
+ * Get or create the Hot output channel. The language client needs a log channel
+ * @returns {vscode.LogOutputChannel}
+ */
+function getChannel() {
+    channel = channel || vscode.window.createOutputChannel(CHANNEL_NAME, { log: true });
+    return channel;
+}
+
+/**
  * Write a line to the Hot output channel, creating it if needed
  * @param {string} text
  */
 function log(text) {
-    channel = channel || vscode.window.createOutputChannel(CHANNEL_NAME);
-    channel.appendLine(text);
+    getChannel().info(text);
 }
 
 // ============================================================================
@@ -225,7 +234,7 @@ async function evaluateHotCode(code, namespace, fileUri) {
         } catch (lspError) {
             // Log LSP error and fall back to CLI
             if (channel) {
-                channel.appendLine(`[hot] LSP eval failed, falling back to CLI: ${lspError.message}`);
+                channel.warn(`[hot] LSP eval failed, falling back to CLI: ${lspError.message}`);
             }
         }
     }
@@ -444,7 +453,7 @@ function startClient() {
     const lspEnabled = config.get('lsp.enabled', true);
     if (!lspEnabled) {
         if (channel) {
-            channel.appendLine('[hot] LSP is disabled via settings (hot.lsp.enabled = false)');
+            channel.info('[hot] LSP is disabled via settings (hot.lsp.enabled = false)');
         }
         updateStatus('$(circle-slash) hot', buildTooltip(), 'hot.startAnalyzer');
         return;
@@ -458,18 +467,17 @@ function startClient() {
     const hotFile = vscode.workspace.textDocuments.find(d => d.languageId === 'hot' && d.uri.scheme === 'file');
     const cwd = primaryFolder?.uri.fsPath ?? (hotFile ? path.dirname(hotFile.uri.fsPath) : os.homedir());
 
-    channel = channel || vscode.window.createOutputChannel(CHANNEL_NAME);
-    channel.appendLine(`[hot] Starting LSP in: ${cwd}`);
+    log(`[hot] Starting LSP in: ${cwd}`);
 
     const commandPath = config.get('lsp.commandPath', 'hot');
-    channel.appendLine(`[hot] Total workspace folders: ${workspaceFolders.length}`);
+    log(`[hot] Total workspace folders: ${workspaceFolders.length}`);
 
     /** @type {string[]} */
     const extraArgs = config.get('lsp.extraArgs', []);
 
     if (commandPath.includes(' ')) {
         const msg = 'hot.lsp.commandPath should be a single executable (e.g., "hot" or "cargo"), not include arguments. Use hot.lsp.extraArgs for additional args.';
-        channel.appendLine(`[hot] Warning: ${msg} Current: ${commandPath}`);
+        channel.warn(`[hot] ${msg} Current: ${commandPath}`);
         vscode.window.showWarningMessage(msg);
     }
 
@@ -482,14 +490,14 @@ function startClient() {
         options: { cwd }
     };
 
-    channel.appendLine(`[hot] Launching LSP: ${serverOptions.command} ${serverOptions.args.join(' ')}`);
+    log(`[hot] Launching LSP: ${serverOptions.command} ${serverOptions.args.join(' ')}`);
 
     const clientOptions = {
         documentSelector: [{ scheme: 'file', language: 'hot' }],
         synchronize: {
             fileEvents: vscode.workspace.createFileSystemWatcher('**/*.hot')
         },
-        outputChannel: channel,
+        outputChannel: getChannel(),
         // CRITICAL: Set workspaceFolder to prevent multiple clients in multi-root workspaces
         workspaceFolder: primaryFolder
     };
@@ -571,8 +579,7 @@ function activate(context) {
     }));
 
     context.subscriptions.push(vscode.commands.registerCommand('hot.showLogs', async () => {
-        channel = channel || vscode.window.createOutputChannel(CHANNEL_NAME);
-        channel.show(true);
+        getChannel().show(true);
     }));
 
     context.subscriptions.push(vscode.commands.registerCommand('hot.createAIHints', async () => {

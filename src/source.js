@@ -20,7 +20,6 @@ const WHERE = /^\s*where(?![\p{L}\p{N}_$?!-])/u;
 
 const NAMESPACE = /^(::\S+)\s+(?:meta\b.*\s)?ns(?![\p{L}\p{N}_$-])/u;
 
-// eslint-disable-next-line no-control-regex
 const ANSI = /\x1b\[[0-9;]*[A-Za-z]/g;
 
 /**
@@ -60,7 +59,8 @@ function scanLine(text, stack) {
             continue;
         }
 
-        if (text[i] === '\\') { i += 2; continue; }
+        // A block string and a block template have no escapes.
+        if (text[i] === '\\' && (mode === 'string' || mode === 'template')) { i += 2; continue; }
 
         if (mode === 'string' && rest('"')) { stack.pop(); i += 1; continue; }
         if (mode === 'tripleString' && rest('"""')) { stack.pop(); i += 3; continue; }
